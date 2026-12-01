@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Background circle -->
+  <circle cx="32" cy="32" r="32" fill="#ffffff"/>
+
+  <!-- Orbit ring (blue ellipse) -->
+  <ellipse cx="32" cy="34" rx="24" ry="10" fill="none" stroke="#1D4E89" stroke-width="2.5" stroke-dasharray="4 2"/>
+
+  <!-- Location pin top -->
+  <path d="M32 6 C28 6 25 9 25 13 C25 18 32 24 32 24 C32 24 39 18 39 13 C39 9 36 6 32 6Z" fill="#1D4E89"/>
+  <circle cx="32" cy="13" r="3" fill="#ffffff"/>
+
+  <!-- School Bus body -->
+  <rect x="16" y="26" width="30" height="16" rx="3" fill="#F5C518"/>
+  <!-- Bus windows -->
+  <rect x="18" y="29" width="6" height="6" rx="1" fill="#29A8E0" opacity="0.9"/>
+  <rect x="26" y="29" width="6" height="6" rx="1" fill="#29A8E0" opacity="0.9"/>
+  <rect x="34" y="29" width="6" height="6" rx="1" fill="#29A8E0" opacity="0.9"/>
+  <!-- Bus wheels -->
+  <circle cx="22" cy="43" r="3.5" fill="#1D4E89"/>
+  <circle cx="22" cy="43" r="1.5" fill="#ffffff"/>
+  <circle cx="40" cy="43" r="3.5" fill="#1D4E89"/>
+  <circle cx="40" cy="43" r="1.5" fill="#ffffff"/>
+  <!-- Bus front -->
+  <rect x="42" y="28" width="4" height="12" rx="2" fill="#E8A800"/>
+
+  <!-- Stars -->
+  <polygon points="10,22 11,25 14,25 11.5,27 12.5,30 10,28 7.5,30 8.5,27 6,25 9,25" fill="#29A8E0" transform="scale(0.7) translate(6,10)"/>
+  <polygon points="52,22 53,25 56,25 53.5,27 54.5,30 52,28 49.5,30 50.5,27 48,25 51,25" fill="#F5C518" transform="scale(0.7) translate(22,10)"/>
+
+  <!-- Red star (like in logo "i" of Kidsero) -->
+  <polygon points="32,53 33,56 36,56 33.5,58 34.5,61 32,59 29.5,61 30.5,58 28,56 31,56" fill="#E63329" transform="scale(0.5) translate(32,46)"/>
+</svg>
