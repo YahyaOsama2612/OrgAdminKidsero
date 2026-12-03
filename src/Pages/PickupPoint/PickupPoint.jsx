@@ -14,7 +14,7 @@ const filtersConfig = [
 export default function PickupPoint() {
   const navigate = useNavigate();
   const pick = usePick();
-  const perms = usePermissions("pickup-points");
+  const perms = usePermissions("pickup_points");
   const [filters, setFilters] = useState({});
   const list = usePaginatedList("pickup-points", `${API}/pickup-points`, filters);
 
