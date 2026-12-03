@@ -34,7 +34,7 @@ export const modules = [
     items: [
       { title: "Trips", url: "/trips", icon: CalendarClock, module: "trips" },
       { title: "Routes", url: "/routes", icon: RouteIcon, module: "routes" },
-      { title: "Pickup Points", url: "/pickup-points", icon: MapPinned, module: "pickup-points" },
+      { title: "Pickup Points", url: "/pickup-points", icon: MapPinned, module: "pickup_points" },
       { title: "Zones", url: "/zones", icon: Map, module: "zones" },
     ],
   },
