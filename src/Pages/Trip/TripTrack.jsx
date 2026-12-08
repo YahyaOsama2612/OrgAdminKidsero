@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import { ArrowLeft, ExternalLink, MapPin, RefreshCw } from "lucide-react";
 import api from "@/api/axios";
 import PageTitle from "@/components/PageTitle";
 import SelectBox from "@/components/SelectBox";
@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { unwrap, unwrapList } from "@/lib/response";
 import { usePick } from "@/store/useLangStore";
+import { useTripSocket } from "@/hooks/useTripSocket";
 import { API } from "@/config/api";
 
 const stopTone = { pending: "gray", approaching: "amber", arrived: "blue", completed: "green" };
@@ -23,9 +24,9 @@ const dotClass = {
 };
 const time = (iso) =>
   iso ? new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "–";
-const POLL_MS = 10000;
 
-// Live track + alerts for one trip (contract 2.15). Polls every 10 s while in progress.
+// Live track + alerts for one trip (contract 2.15 + 0.10 Socket.IO).
+// Uses trip:location to move the bus and trip:status to refresh stops/alerts.
 export default function TripTrack() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -42,10 +43,17 @@ export default function TripTrack() {
         throw error;
       }
     },
-    refetchInterval: (query) => (query.state.data?.tripStatus === "inProgress" ? POLL_MS : false),
   });
   const track = trackQuery.data;
   const live = track?.tripStatus === "inProgress";
+
+  const { connected, location: liveLocation } = useTripSocket(id, !!track && !track.notStarted);
+  const busLocation =
+    liveLocation ||
+    track?.currentLocation ||
+    (track?.lat != null && track?.lng != null
+      ? { lat: track.lat, lng: track.lng, recordedAt: track.recordedAt }
+      : null);
 
   const alertsQuery = useQuery({
     queryKey: ["trip-alerts", id, stopFilter],
@@ -56,7 +64,6 @@ export default function TripTrack() {
       return unwrapList(res.data).items;
     },
     enabled: !!track && !track.notStarted,
-    refetchInterval: live ? POLL_MS : false,
   });
   const alerts = alertsQuery.data || [];
 
@@ -67,7 +74,11 @@ export default function TripTrack() {
 
   const head = (
     <PageTitle title="Trip track" subtitle={track?.tripStatus ? `Status: ${track.tripStatus}` : undefined}>
-      {live && <StatusBadge tone="blue">Live, refreshing every 10 s</StatusBadge>}
+      {live && (
+        <StatusBadge tone={connected ? "green" : "amber"}>
+          {connected ? "Live" : "Connecting..."}
+        </StatusBadge>
+      )}
       <Button variant="outline" className="gap-2" onClick={refresh}>
         <RefreshCw className="h-4 w-4" /> Refresh
       </Button>
@@ -97,6 +108,39 @@ export default function TripTrack() {
   return (
     <div className="container mx-auto py-10 space-y-6">
       {head}
+      {busLocation && (
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-4 pb-3">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <MapPin className="h-4 w-4 text-primary" />
+              Bus Location
+            </CardTitle>
+            <div className="flex items-center gap-3 text-xs text-slate-500">
+              <span className="font-mono">
+                {Number(busLocation.lat).toFixed(5)}, {Number(busLocation.lng).toFixed(5)}
+              </span>
+              {busLocation.recordedAt && (
+                <span>Updated {time(busLocation.recordedAt)}</span>
+              )}
+              <a
+                href={`https://www.google.com/maps?q=${busLocation.lat},${busLocation.lng}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+              >
+                Open map <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <iframe
+              title="Bus location"
+              className="w-full h-64 rounded-xl border border-slate-200"
+              src={`https://www.openstreetmap.org/export/embed.html?bbox=${Number(busLocation.lng) - 0.008},${Number(busLocation.lat) - 0.006},${Number(busLocation.lng) + 0.008},${Number(busLocation.lat) + 0.006}&layer=mapnik&marker=${busLocation.lat},${busLocation.lng}`}
+            />
+          </CardContent>
+        </Card>
+      )}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <Card>
           <CardHeader>

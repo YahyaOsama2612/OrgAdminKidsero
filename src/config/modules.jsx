@@ -14,6 +14,8 @@ import {
   ShieldCheck,
   UserCog,
   UserCircle2,
+  Landmark,
+  ArrowLeftRight,
 } from "lucide-react";
 
 // Single registry for the Organization panel: drives the Home cards AND the sidebar.
@@ -44,6 +46,7 @@ export const modules = [
     icon: Users,
     items: [
       { title: "Students", url: "/students", icon: GraduationCap, module: "students" },
+      { title: "Student Transfers", url: "/student-transfers", icon: ArrowLeftRight, module: "students" },
       { title: "Drivers", url: "/drivers", icon: UserRound, module: "drivers" },
       { title: "Coordinators", url: "/coordinators", icon: UserCheck, module: "coordinators" },
     ],
@@ -62,6 +65,7 @@ export const modules = [
     icon: Building2,
     items: [
       { title: "Invoices", url: "/invoices", icon: ReceiptText, module: "invoices" },
+      { title: "Financial Departments", url: "/financial-departments", icon: Landmark, module: "financial_departments" },
       { title: "Roles", url: "/roles", icon: ShieldCheck, module: "roles" },
       { title: "Admins", url: "/admins", icon: UserCog, module: "admins" },
       { title: "Profile", url: "/profile", icon: UserCircle2 },

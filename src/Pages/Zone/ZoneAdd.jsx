@@ -6,6 +6,7 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 import { Label } from "@/components/ui/label";
 import { FieldError } from "@/components/FormEffects";
 import { LatLngInput, PointsEditor } from "@/components/ZoneEditors";
+import { ZoneMapPicker } from "@/components/MapPicker";
 import { useRecord } from "@/hooks/useRecord";
 import { dropBlank, onlyKeys } from "@/lib/payload";
 import { API } from "@/config/api";
@@ -50,43 +51,80 @@ const ZoneAdd = () => {
       }}
       onSuccessAction={() => window.history.back()}
     >
-      {(form) =>
-        zoneType === "circle" ? (
-          <div className="space-y-2">
-            <Label>Centre point <span className="text-destructive">*</span></Label>
-            <Controller
-              name="centerOfCoverageArea"
-              control={form.control}
-              rules={{ validate: (v) => filled(v) || "Enter the centre latitude and longitude" }}
-              render={({ field, fieldState }) => (
-                <>
-                  <LatLngInput value={field.value} onChange={field.onChange} />
-                  <FieldError error={fieldState.error} />
-                </>
-              )}
-            />
-          </div>
-        ) : zoneType === "polygon" ? (
-          <div className="space-y-2">
-            <Label>Polygon points <span className="text-destructive">*</span></Label>
-            <Controller
-              name="points"
-              control={form.control}
-              rules={{
-                validate: (v) =>
-                  (Array.isArray(v) && v.length >= 3 && v.every(filled)) ||
-                  "Enter at least 3 complete points",
-              }}
-              render={({ field, fieldState }) => (
-                <>
-                  <PointsEditor value={field.value} onChange={field.onChange} />
-                  <FieldError error={fieldState.error} />
-                </>
-              )}
-            />
-          </div>
-        ) : null
-      }
+      {(form) => {
+        const watchedCenter = form.watch("centerOfCoverageArea");
+        const watchedRadius = form.watch("coverageAreaRadius");
+        const watchedPoints = form.watch("points");
+
+        if (zoneType === "circle") {
+          return (
+            <div className="space-y-4">
+              <ZoneMapPicker
+                zoneType="circle"
+                center={watchedCenter}
+                radius={watchedRadius}
+                onCenterChange={(coords) =>
+                  form.setValue("centerOfCoverageArea", coords, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+              />
+              <div className="space-y-2">
+                <Label>Centre point <span className="text-destructive">*</span></Label>
+                <Controller
+                  name="centerOfCoverageArea"
+                  control={form.control}
+                  rules={{ validate: (v) => filled(v) || "Enter the centre latitude and longitude" }}
+                  render={({ field, fieldState }) => (
+                    <>
+                      <LatLngInput value={field.value} onChange={field.onChange} />
+                      <FieldError error={fieldState.error} />
+                    </>
+                  )}
+                />
+              </div>
+            </div>
+          );
+        }
+
+        if (zoneType === "polygon") {
+          return (
+            <div className="space-y-4">
+              <ZoneMapPicker
+                zoneType="polygon"
+                points={watchedPoints}
+                onPointsChange={(pts) =>
+                  form.setValue("points", pts, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+              />
+              <div className="space-y-2">
+                <Label>Polygon points <span className="text-destructive">*</span></Label>
+                <Controller
+                  name="points"
+                  control={form.control}
+                  rules={{
+                    validate: (v) =>
+                      (Array.isArray(v) && v.length >= 3 && v.every(filled)) ||
+                      "Enter at least 3 complete points",
+                  }}
+                  render={({ field, fieldState }) => (
+                    <>
+                      <PointsEditor value={field.value} onChange={field.onChange} />
+                      <FieldError error={fieldState.error} />
+                    </>
+                  )}
+                />
+              </div>
+            </div>
+          );
+        }
+
+        return null;
+      }}
     </AddPage>
   );
 };

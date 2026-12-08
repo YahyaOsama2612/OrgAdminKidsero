@@ -53,7 +53,7 @@ export function AppSidebar() {
             navigate("/");
           }}
           variant="outline"
-          className={`w-full justify-start gap-3 transition-all duration-200 border-gray-200 text-gray-600 hover:bg-[#1D4E89] hover:text-[#29A8E0] ${
+          className={`w-full justify-start gap-3 transition-all duration-200 border-gray-200 text-gray-600 hover:bg-white hover:text-[#29A8E0] ${
             !open ? "px-0 justify-center" : "px-3"
           }`}
           title="Back to home"

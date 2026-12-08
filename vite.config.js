@@ -18,6 +18,12 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    proxy: { '/api': process.env.VITE_PROXY || 'http://localhost:3000' },
+    proxy: {
+      '/api': process.env.VITE_PROXY || 'http://localhost:3000',
+      '/socket.io': {
+        target: process.env.VITE_PROXY || 'http://localhost:3000',
+        ws: true,
+      },
+    },
   },
 })

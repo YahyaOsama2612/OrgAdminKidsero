@@ -1,7 +1,16 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { MapPin } from "lucide-react";
 import GenericDataTable from "@/components/GenericDataTable";
 import TableFilters from "@/components/TableFilters";
+import { PointMapPicker } from "@/components/MapPicker";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { usePaginatedList } from "@/hooks/usePaginatedList";
 import { usePermissions } from "@/hooks/usePermissions";
 import { usePick } from "@/store/useLangStore";
@@ -16,6 +25,7 @@ export default function PickupPoint() {
   const pick = usePick();
   const perms = usePermissions("pickup_points");
   const [filters, setFilters] = useState({});
+  const [mapPoint, setMapPoint] = useState(null);
   const list = usePaginatedList("pickup-points", `${API}/pickup-points`, filters);
 
   const columns = [
@@ -27,6 +37,21 @@ export default function PickupPoint() {
       header: "Coordinates",
       cell: ({ row }) => (
         <span className="font-mono text-xs">{row.original.lat}, {row.original.lng}</span>
+      ),
+    },
+    {
+      id: "map",
+      header: "Map",
+      cell: ({ row }) => (
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-8 gap-1.5 text-xs"
+          onClick={() => setMapPoint(row.original)}
+        >
+          <MapPin className="h-3.5 w-3.5" />
+          View Map
+        </Button>
       ),
     },
   ];
@@ -44,6 +69,29 @@ export default function PickupPoint() {
         onAdd={perms.add ? () => navigate("/pickup-points/add") : undefined}
         onEdit={perms.edit ? (row) => navigate(`/pickup-points/edit/${row.id}`) : undefined}
       />
+
+      <Dialog
+        open={!!mapPoint}
+        onOpenChange={(open) => {
+          if (!open) setMapPoint(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {mapPoint ? pick(mapPoint, "pickupPointName") : "Pickup Point Map"}
+            </DialogTitle>
+          </DialogHeader>
+          {mapPoint && (
+            <PointMapPicker
+              lat={mapPoint.lat}
+              lng={mapPoint.lng}
+              readOnly
+              height="400px"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

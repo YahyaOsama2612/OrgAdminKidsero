@@ -16,6 +16,7 @@ import Zone from "./Pages/Zone/Zone";
 import ZoneAdd from "./Pages/Zone/ZoneAdd";
 import Student from "./Pages/Student/Student";
 import StudentAdd from "./Pages/Student/StudentAdd";
+import StudentTransfers from "./Pages/Student/StudentTransfers";
 import Driver from "./Pages/Driver/Driver";
 import DriverAdd from "./Pages/Driver/DriverAdd";
 import Coordinator from "./Pages/Coordinator/Coordinator";
@@ -23,6 +24,9 @@ import CoordinatorAdd from "./Pages/Coordinator/CoordinatorAdd";
 import Vehicle from "./Pages/Vehicle/Vehicle";
 import VehicleAdd from "./Pages/Vehicle/VehicleAdd";
 import Invoices from "./Pages/Invoices/Invoices";
+import FinancialDepartment from "./Pages/FinancialDepartment/FinancialDepartment";
+import FinancialDepartmentAdd from "./Pages/FinancialDepartment/FinancialDepartmentAdd";
+import FinancialDepartmentPayouts from "./Pages/FinancialDepartment/FinancialDepartmentPayouts";
 import Role from "./Pages/Role/Role";
 import RoleAdd from "./Pages/Role/RoleAdd";
 import Admin from "./Pages/Admins/Admin";
@@ -68,12 +72,21 @@ const router = createBrowserRouter([
       { path: "zones", element: <Zone /> },
       { path: "zones/edit/:id", element: <ZoneAdd /> },
       ...crud("students", Student, StudentAdd),
+      {
+        path: "student-transfers",
+        element: <StudentTransfers />,
+      },
       ...crud("drivers", Driver, DriverAdd),
       ...crud("coordinators", Coordinator, CoordinatorAdd),
       ...crud("vehicles", Vehicle, VehicleAdd),
       {
         path: "invoices",
         element: <Invoices />,
+      },
+      ...crud("financial-departments", FinancialDepartment, FinancialDepartmentAdd),
+      {
+        path: "financial-departments/:id/payouts",
+        element: <FinancialDepartmentPayouts />,
       },
       ...crud("roles", Role, RoleAdd),
       ...crud("admins", Admin, AdminAdd),
