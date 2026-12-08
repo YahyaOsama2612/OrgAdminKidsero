@@ -6,6 +6,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { useT } from "@/store/useLangStore";
 
 const ALL = "__all__";
 
@@ -19,6 +20,9 @@ export default function SelectBox({
   className,
   disabled,
 }) {
+  const t = useT();
+  const localizedAllLabel = allLabel ? t(allLabel) : allLabel;
+  const localizedPlaceholder = t(placeholder);
   return (
     <Select
       value={value ? String(value) : allLabel ? ALL : ""}
@@ -26,13 +30,13 @@ export default function SelectBox({
       disabled={disabled}
     >
       <SelectTrigger className={cn("h-10 w-full bg-white", className)}>
-        <SelectValue placeholder={allLabel || placeholder} />
+        <SelectValue placeholder={localizedAllLabel || localizedPlaceholder} />
       </SelectTrigger>
       <SelectContent>
-        {allLabel && <SelectItem value={ALL}>{allLabel}</SelectItem>}
+        {localizedAllLabel && <SelectItem value={ALL}>{localizedAllLabel}</SelectItem>}
         {options.map((o) => (
           <SelectItem key={o.value} value={String(o.value)}>
-            {o.label}
+            {t(o.label)}
           </SelectItem>
         ))}
       </SelectContent>

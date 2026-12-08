@@ -9,6 +9,7 @@ import {
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useDelete } from "@/hooks/useDelete";
+import { useT } from "@/store/useLangStore";
 
 const DeleteDialog = ({
     isOpen,
@@ -19,6 +20,7 @@ const DeleteDialog = ({
     title = "are you sure?"
 }) => {
     // استدعاء الـ Hook الذي قمتِ بكتابته
+    const t = useT();
     const deleteMutation = useDelete(apiUrl, onSuccessKey);
 
     const handleConfirm = () => {
@@ -33,14 +35,14 @@ const DeleteDialog = ({
         <AlertDialog open={isOpen} onOpenChange={onClose}>
             <AlertDialogContent>
                 <AlertDialogHeader>
-                    <AlertDialogTitle>{title}</AlertDialogTitle>
+                    <AlertDialogTitle>{t(title)}</AlertDialogTitle>
                     <AlertDialogDescription>
-                        you can't undo this action. the data will be deleted permanently from the server.
+                        {t("you can't undo this action. the data will be deleted permanently from the server.")}
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                     <AlertDialogCancel disabled={deleteMutation.isPending}>
-                        cancel
+                        {t("cancel")}
                     </AlertDialogCancel>
                     <AlertDialogAction
                         onClick={(e) => {
@@ -50,7 +52,7 @@ const DeleteDialog = ({
                         className="bg-red-600 hover:bg-red-700"
                         disabled={deleteMutation.isPending}
                     >
-                        {deleteMutation.isPending ? "deleting..." : "confirm delete"}
+                        {t(deleteMutation.isPending ? "deleting..." : "confirm delete")}
                     </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>

@@ -37,14 +37,16 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
+import { useT } from "@/store/useLangStore";
 
 // Searchable single select (shadcn Popover + Command)
 function ComboboxField({ fieldItem, value, onChange, hasError, open, setOpen }) {
+  const t = useT();
   const stringVal = value != null ? String(value) : "";
   const [searchVal, setSearchVal] = useState("");
   const filteredOptions = searchVal.trim()
     ? fieldItem.options?.filter((o) =>
-        o.label.toLowerCase().includes(searchVal.toLowerCase()),
+        t(o.label).toLowerCase().includes(searchVal.toLowerCase()),
       )
     : fieldItem.options;
   return (
@@ -68,7 +70,7 @@ function ComboboxField({ fieldItem, value, onChange, hasError, open, setOpen }) 
             fieldItem.options?.find(
               (option) => String(option.value) === stringVal,
             )?.label) ||
-            `Select ${fieldItem.label}...`}
+            `${t("Select")} ${t(fieldItem.label)}...`}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -78,12 +80,12 @@ function ComboboxField({ fieldItem, value, onChange, hasError, open, setOpen }) 
       >
         <Command shouldFilter={false}>
           <CommandInput
-            placeholder={`Search ${fieldItem.label}...`}
+            placeholder={`${t("Search")} ${t(fieldItem.label)}...`}
             value={searchVal}
             onValueChange={setSearchVal}
           />
           <CommandList>
-            <CommandEmpty>No results found</CommandEmpty>
+            <CommandEmpty>{t("No results found")}</CommandEmpty>
             <CommandGroup>
               {filteredOptions?.map((option) => (
                 <CommandItem
@@ -107,7 +109,7 @@ function ComboboxField({ fieldItem, value, onChange, hasError, open, setOpen }) 
                         : "opacity-0",
                     )}
                   />
-                  {option.label}
+                  {t(option.label)}
                 </CommandItem>
               ))}
             </CommandGroup>
@@ -134,6 +136,7 @@ const AddPage = ({
   // when saving requires more than one API call (e.g. updating several
   // related rows that each need their own request).
 }) => {
+  const t = useT();
   const isEdit = method === "PUT" || !!initialData?.id;
   const formMethods = useForm({
     defaultValues: initialData || {},
@@ -240,9 +243,9 @@ const AddPage = ({
     <Card className="mx-auto shadow-lg border-none">
       <CardHeader className="space-y-1">
         <CardTitle className="text-2xl font-bold tracking-tight text-capitalize">
-          {isEdit ? `${"Edit"} ${title}` : `${"Add"} ${title}`}
+          {isEdit ? `${t("Edit")} ${t(title)}` : `${t("Add")} ${t(title)}`}
         </CardTitle>
-        <CardDescription>Fields marked * are required</CardDescription>
+        <CardDescription>{t("Fields marked * are required")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -250,7 +253,7 @@ const AddPage = ({
             {fields.map((fieldItem) => (
               <div key={fieldItem.name} className="space-y-2">
                 <Label htmlFor={fieldItem.name}>
-                  {fieldItem.label}{" "}
+                  {t(fieldItem.label)}{" "}
                   {isRequired(fieldItem) && (
                     <span className="text-destructive">*</span>
                   )}
@@ -318,7 +321,7 @@ const AddPage = ({
                               }
                             >
                               <SelectValue
-                                placeholder={`Select ${fieldItem.label}...`}
+                                placeholder={`${t("Select")} ${t(fieldItem.label)}...`}
                               />
                             </SelectTrigger>
                             <SelectContent>
@@ -343,7 +346,7 @@ const AddPage = ({
                                         readOnly
                                         className="rounded border-gray-300 text-primary focus:ring-primary h-3 w-3"
                                       />
-                                      {option.label}
+                                      {t(option.label)}
                                     </div>
                                   </SelectItem>
                                 );
@@ -362,7 +365,7 @@ const AddPage = ({
                                     key={val}
                                     className="inline-flex items-center gap-1 bg-primary text-primary-foreground text-xs font-medium px-2 py-1 rounded-sm shadow-sm"
                                   >
-                                    {option ? option.label : val}
+                                    {option ? t(option.label) : val}
                                     <button
                                       type="button"
                                       onClick={() => {
@@ -400,7 +403,7 @@ const AddPage = ({
                             const file = e.target.files[0];
                             const allowed = fieldItem.accept?.split(",");
                             if (file && allowed && !allowed.includes(file.type)) {
-                              toast.error("Use a JPG or PNG image.");
+                              toast.error(t("Use a JPG or PNG image."));
                               e.target.value = "";
                               return;
                             }
@@ -409,7 +412,7 @@ const AddPage = ({
                               fieldItem.maxSizeMB &&
                               file.size > fieldItem.maxSizeMB * 1024 * 1024
                             ) {
-                              toast.error(`Image must be ${fieldItem.maxSizeMB} MB or smaller.`);
+                              toast.error(t("Image must be {{size}} MB or smaller.", { size: fieldItem.maxSizeMB }));
                               e.target.value = "";
                               return;
                             }
@@ -432,7 +435,7 @@ const AddPage = ({
                               className="w-full h-full object-cover"
                             />
                             <div className="absolute top-0 right-0 bg-primary text-white text-[10px] px-2 py-1">
-                              Current image
+                              {t("Current image")}
                             </div>
                           </div>
                         )}
@@ -458,7 +461,7 @@ const AddPage = ({
                   <Textarea
                     id={fieldItem.name}
                     rows={fieldItem.rows || 3}
-                    placeholder={fieldItem.placeholder}
+                    placeholder={t(fieldItem.placeholder)}
                     dir={fieldItem.dir}
                     {...register(fieldItem.name, {
                       required: isRequired(fieldItem),
@@ -490,7 +493,7 @@ const AddPage = ({
                 )}
 
                 {errors[fieldItem.name] && (
-                  <p className="text-destructive text-xs">This field is required</p>
+                  <p className="text-destructive text-xs">{t("This field is required")}</p>
                 )}
               </div>
             ))}
@@ -511,11 +514,11 @@ const AddPage = ({
             >
               {isLoading ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t("Saving")}
                 </>
               ) : (
                 <>
-                  <Save className="mr-2 h-4 w-4" /> {isEdit ? "Update" : "Save"}
+                  <Save className="mr-2 h-4 w-4" /> {t(isEdit ? "Update" : "Save")}
                 </>
               )}
             </Button>

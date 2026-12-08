@@ -3,16 +3,18 @@ import GenericDataTable from "@/components/GenericDataTable";
 import ImageCell from "@/components/ImageCell";
 import { usePaginatedList } from "@/hooks/usePaginatedList";
 import { usePermissions } from "@/hooks/usePermissions";
+import { usePick } from "@/store/useLangStore";
 import { API } from "@/config/api";
 
 export default function Driver() {
   const navigate = useNavigate();
+  const pick = usePick();
   const perms = usePermissions("drivers");
   const list = usePaginatedList("drivers", `${API}/drivers`);
 
   const columns = [
     { id: "photo", header: "", cell: ({ row }) => <ImageCell src={row.original.driverImage} /> },
-    { accessorKey: "name", header: "Name" },
+    { id: "name", header: "Name", cell: ({ row }) => pick(row.original, "name") || "–" },
     { accessorKey: "phone", header: "Phone" },
     { accessorKey: "nationalId", header: "National ID" },
     { accessorKey: "licenseExpiryDate", header: "License expires" },

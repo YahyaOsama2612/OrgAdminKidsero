@@ -6,17 +6,18 @@ import { Input } from "@/components/ui/input";
 import SelectBox from "./SelectBox";
 import { useOptions } from "@/hooks/useOptions";
 import { unwrap } from "@/lib/response";
-import { usePick } from "@/store/useLangStore";
+import { usePick, useT } from "@/store/useLangStore";
 import { API } from "@/config/api";
 
 // Trip students (contract 2.14): each selected student is assigned to one
 // pickup point of the chosen route. value = [{ studentId, pickupPointId }]
 export default function StudentStopsEditor({ value, onChange, routeId }) {
   const pick = usePick();
+  const t = useT();
   const selected = useMemo(() => (Array.isArray(value) ? value : []), [value]);
   const [q, setQ] = useState("");
   const { options: students } = useOptions(`${API}/students`, {
-    label: (o) => `${o.name} (${o.studentCode})`,
+    label: (o, pick) => `${pick(o, "name")} (${o.studentCode})`,
   });
 
   const { data: route } = useQuery({
@@ -64,10 +65,10 @@ export default function StudentStopsEditor({ value, onChange, routeId }) {
 
   return (
     <div className="space-y-3">
-      <Input placeholder="Search students" value={q} onChange={(e) => setQ(e.target.value)} />
+      <Input placeholder={t("Search students")} value={q} onChange={(e) => setQ(e.target.value)} />
       {!routeId && (
         <p className="text-xs text-slate-400">
-          Choose a route first, then assign each student to one of its stops.
+          {t("Choose a route first, then assign each student to one of its stops.")}
         </p>
       )}
       <div className="max-h-72 overflow-y-auto rounded-xl border divide-y bg-white">
@@ -79,7 +80,7 @@ export default function StudentStopsEditor({ value, onChange, routeId }) {
             </label>
             {get(o.value) && (
               <SelectBox
-                placeholder="Pickup point"
+                placeholder={t("Pickup point")}
                 options={stops}
                 value={get(o.value).pickupPointId}
                 onChange={(v) => assign(o.value, v)}
@@ -89,10 +90,10 @@ export default function StudentStopsEditor({ value, onChange, routeId }) {
           </div>
         ))}
         {shown.length === 0 && (
-          <p className="px-4 py-6 text-center text-sm text-slate-400">No students found.</p>
+          <p className="px-4 py-6 text-center text-sm text-slate-400">{t("No students found.")}</p>
         )}
       </div>
-      <p className="text-xs text-slate-400">{selected.length} selected</p>
+      <p className="text-xs text-slate-400">{selected.length} {t("selected")}</p>
     </div>
   );
 }

@@ -8,8 +8,10 @@ import { Label } from "@/components/ui/label";
 import { useRecord } from "@/hooks/useRecord";
 import { dropBlank } from "@/lib/payload";
 import { API } from "@/config/api";
+import { useT } from "@/store/useLangStore";
 
 const RouteAdd = () => {
+  const t = useT();
   const { id } = useParams();
   const { record, isFetching } = useRecord("route", `${API}/route`, id);
 
@@ -48,14 +50,14 @@ const RouteAdd = () => {
     >
       {(form) => (
         <div className="space-y-2">
-          <Label>Stops, in track order <span className="text-destructive">*</span></Label>
+          <Label>{t("Stops, in track order")} <span className="text-destructive">*</span></Label>
           <Controller
             name="pickupPoints"
             control={form.control}
             rules={{
               validate: (v) =>
                 (Array.isArray(v) && v.length > 0 && v.every((x) => x.pickupPointId)) ||
-                "Add at least one stop and choose a pickup point for every row.",
+                t("Add at least one stop and choose a pickup point for every row."),
             }}
             render={({ field, fieldState }) => (
               <>

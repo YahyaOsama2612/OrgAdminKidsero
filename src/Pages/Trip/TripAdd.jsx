@@ -11,6 +11,7 @@ import { useOptions } from "@/hooks/useOptions";
 import { dropBlank } from "@/lib/payload";
 import { RIDE_TYPES } from "@/config/options";
 import { API } from "@/config/api";
+import { useT } from "@/store/useLangStore";
 
 const FREQUENCIES = [
   { value: "once", label: "Once" },
@@ -44,6 +45,7 @@ const toForm = (r) => ({
 });
 
 const TripAdd = () => {
+  const t = useT();
   const { id } = useParams();
   const { record, isFetching } = useRecord("trip", `${API}/trips`, id);
 
@@ -53,8 +55,8 @@ const TripAdd = () => {
   const freq = frequency ?? record?.frequency ?? "";
   const repeat = repeatType ?? record?.repeatType ?? "";
 
-  const { options: drivers } = useOptions(`${API}/drivers`, { label: (o) => o.name });
-  const { options: coordinators } = useOptions(`${API}/coordinators`, { label: (o) => o.name });
+  const { options: drivers } = useOptions(`${API}/drivers`, { label: (o, pick) => pick(o, "name") });
+  const { options: coordinators } = useOptions(`${API}/coordinators`, { label: (o, pick) => pick(o, "name") });
   const { options: vehicles } = useOptions(`${API}/vehicles`, {
     label: (o) => `Bus ${o.busNum} (${o.plateNum})`,
   });
@@ -118,7 +120,7 @@ const TripAdd = () => {
     >
       {(form) => (
         <div className="space-y-2">
-          <Label>Students and their pickup points</Label>
+          <Label>{t("Students and their pickup points")}</Label>
           <Controller
             name="students"
             control={form.control}

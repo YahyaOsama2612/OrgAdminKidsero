@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { unwrap, unwrapList } from "@/lib/response";
-import { usePick } from "@/store/useLangStore";
+import { usePick, useT } from "@/store/useLangStore";
 import { useTripSocket } from "@/hooks/useTripSocket";
 import { API } from "@/config/api";
 
@@ -28,6 +28,7 @@ const time = (iso) =>
 // Live track + alerts for one trip (contract 2.15 + 0.10 Socket.IO).
 // Uses trip:location to move the bus and trip:status to refresh stops/alerts.
 export default function TripTrack() {
+  const t = useT();
   const { id } = useParams();
   const navigate = useNavigate();
   const pick = usePick();
@@ -73,7 +74,7 @@ export default function TripTrack() {
   };
 
   const head = (
-    <PageTitle title="Trip track" subtitle={track?.tripStatus ? `Status: ${track.tripStatus}` : undefined}>
+    <PageTitle title="Trip track" subtitle={track?.tripStatus ? `${t("Status")}: ${t(track.tripStatus)}` : undefined}>
       {live && (
         <StatusBadge tone={connected ? "green" : "amber"}>
           {connected ? "Live" : "Connecting..."}
@@ -177,14 +178,14 @@ export default function TripTrack() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-4">
-            <CardTitle>Alerts</CardTitle>
+            <CardTitle>{t("Alerts")}</CardTitle>
             <div className="w-56">
               <SelectBox allLabel="All stops" options={stopOptions} value={stopFilter} onChange={setStopFilter} />
             </div>
           </CardHeader>
           <CardContent className="divide-y p-0">
             {alerts.length === 0 ? (
-              <p className="py-12 text-center text-sm text-slate-400">No alerts yet.</p>
+              <p className="py-12 text-center text-sm text-slate-400">{t("No alerts yet.")}</p>
             ) : (
               alerts.map((a) => (
                 <div key={a.id} className="space-y-1 px-6 py-3">
@@ -198,7 +199,7 @@ export default function TripTrack() {
                   </p>
                   {(a.students || []).map((s) => (
                     <div key={s.id} className="text-sm">
-                      {s.name} <span className="text-xs text-slate-400">{s.parentNum}</span>
+                      {pick(s, "name")} <span className="text-xs text-slate-400">{s.parentNum}</span>
                     </div>
                   ))}
                 </div>

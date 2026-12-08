@@ -8,13 +8,14 @@ import StatusBadge from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { usePick } from "@/store/useLangStore";
+import { usePick, useT } from "@/store/useLangStore";
 import { unwrap } from "@/lib/response";
 import { API } from "@/config/api";
 
 // Organization invoices (contract 2.10): GET /invoice?startDate&endDate
 export default function Invoices() {
   const pick = usePick();
+  const t = useT();
   const [form, setForm] = useState({ startDate: "", endDate: "" });
   const [submitted, setSubmitted] = useState(null);
   const ready = !!(form.startDate && form.endDate);
@@ -31,7 +32,7 @@ export default function Invoices() {
   const columns = [
     { accessorKey: "invoiceNum", header: "Invoice" },
     { id: "org", header: "Organization", cell: ({ row }) => pick(row.original, "orgName") },
-    { id: "period", header: "Period", cell: ({ row }) => `${row.original.startDate} to ${row.original.endDate}` },
+    { id: "period", header: "Period", cell: ({ row }) => `${row.original.startDate} ${t("to")} ${row.original.endDate}` },
     { id: "students", header: "Students", cell: ({ row }) => row.original.summary?.totalStudents ?? "–" },
     { id: "vehicles", header: "Vehicles", cell: ({ row }) => row.original.summary?.totalVehicles ?? "–" },
     { accessorKey: "cash", header: "Total" },
@@ -53,17 +54,17 @@ export default function Invoices() {
 
       <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
         <div className="w-full sm:w-44 space-y-1">
-          <Label className="text-xs text-slate-500">From</Label>
+          <Label className="text-xs text-slate-500">{t("From")}</Label>
           <Input type="date" className="h-10 bg-white" value={form.startDate}
             onChange={(e) => setForm({ ...form, startDate: e.target.value })} />
         </div>
         <div className="w-full sm:w-44 space-y-1">
-          <Label className="text-xs text-slate-500">To</Label>
+          <Label className="text-xs text-slate-500">{t("To")}</Label>
           <Input type="date" className="h-10 bg-white" value={form.endDate}
             onChange={(e) => setForm({ ...form, endDate: e.target.value })} />
         </div>
         <Button className="h-10 gap-2" disabled={!ready || isFetching} onClick={() => setSubmitted({ ...form })}>
-          <Eye className="h-4 w-4" /> View invoices
+          <Eye className="h-4 w-4" /> {t("View invoices")}
         </Button>
       </div>
 
@@ -78,7 +79,7 @@ export default function Invoices() {
         />
       ) : (
         <div className="rounded-2xl border border-dashed border-slate-200 bg-white py-16 text-center text-sm text-slate-400">
-          Choose a date range to see invoices.
+          {t("Choose a date range to see invoices.")}
         </div>
       )}
     </div>

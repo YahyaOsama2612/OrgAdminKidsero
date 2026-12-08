@@ -7,7 +7,7 @@ import { API } from "@/config/api";
 import { unwrapList } from "@/lib/response";
 import { errorDetails, errorMessage } from "@/lib/errors";
 import { useOptions } from "@/hooks/useOptions";
-import { usePick } from "@/store/useLangStore";
+import { usePick, useT } from "@/store/useLangStore";
 import {
   Dialog,
   DialogContent,
@@ -30,6 +30,7 @@ import StatusBadge from "@/components/StatusBadge";
 
 export default function AddExistingStudentDialog({ open, onOpenChange }) {
   const pick = usePick();
+  const t = useT();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [q, setQ] = useState("");
@@ -94,11 +95,11 @@ export default function AddExistingStudentDialog({ open, onOpenChange }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!selected) {
-      toast.error("Please select a student.");
+      toast.error(t("Please select a student."));
       return;
     }
     if (!grade.trim() || !classroom.trim() || !zoneId) {
-      toast.error("Grade, classroom, and zone are required.");
+      toast.error(t("Grade, classroom, and zone are required."));
       return;
     }
     mutation.mutate({
@@ -113,20 +114,19 @@ export default function AddExistingStudentDialog({ open, onOpenChange }) {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add Existing Student</DialogTitle>
+          <DialogTitle>{t("Add Existing Student")}</DialogTitle>
           <DialogDescription>
-            Search for a student on the platform. If they belong to another organization,
-            a transfer request will be sent to their linked parent.
+            {t("Search for a student on the platform. If they belong to another organization, a transfer request will be sent to their linked parent.")}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label>Find Student</Label>
+            <Label>{t("Find Student")}</Label>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <Input
-                placeholder="Search by name, code, or phone..."
+                placeholder={t("Search by name, code, or phone...")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="pl-9"
@@ -136,11 +136,11 @@ export default function AddExistingStudentDialog({ open, onOpenChange }) {
             <div className="max-h-48 overflow-y-auto rounded-lg border border-slate-200 divide-y bg-white">
               {isFetching ? (
                 <div className="py-6 text-center text-xs text-slate-400">
-                  Searching...
+                  {t("Searching...")}
                 </div>
               ) : students.length === 0 ? (
                 <div className="py-6 text-center text-xs text-slate-400">
-                  No students found
+                  {t("No students found")}
                 </div>
               ) : (
                 students.map((st) => {
@@ -165,7 +165,7 @@ export default function AddExistingStudentDialog({ open, onOpenChange }) {
                     >
                       <div className="min-w-0">
                         <div className="text-sm font-medium truncate">
-                          {st.name}{" "}
+                          {pick(st, "name")}{" "}
                           {st.studentCode && (
                             <span className="text-xs font-mono text-slate-400">
                               ({st.studentCode})
@@ -173,13 +173,13 @@ export default function AddExistingStudentDialog({ open, onOpenChange }) {
                           )}
                         </div>
                         <div className="text-xs text-slate-400 truncate">
-                          {st.parentNum || "No parent phone"}
+                          {st.parentNum || t("No parent phone")}
                         </div>
                       </div>
                       {orgName ? (
                         <StatusBadge tone="amber">{orgName}</StatusBadge>
                       ) : (
-                        <StatusBadge tone="green">Unassigned</StatusBadge>
+                        <StatusBadge tone="green">{t("Unassigned")}</StatusBadge>
                       )}
                     </button>
                   );
@@ -190,7 +190,7 @@ export default function AddExistingStudentDialog({ open, onOpenChange }) {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="existing-grade">Grade</Label>
+              <Label htmlFor="existing-grade">{t("Grade")}</Label>
               <Input
                 id="existing-grade"
                 placeholder="e.g. 5"
@@ -200,7 +200,7 @@ export default function AddExistingStudentDialog({ open, onOpenChange }) {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="existing-classroom">Classroom</Label>
+              <Label htmlFor="existing-classroom">{t("Classroom")}</Label>
               <Input
                 id="existing-classroom"
                 placeholder="e.g. A"
@@ -210,15 +210,15 @@ export default function AddExistingStudentDialog({ open, onOpenChange }) {
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Zone</Label>
+              <Label>{t("Zone")}</Label>
               <Select value={zoneId} onValueChange={setZoneId}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select zone..." />
+                  <SelectValue placeholder={t("Select zone...")} />
                 </SelectTrigger>
                 <SelectContent>
                   {zones.map((z) => (
                     <SelectItem key={z.value} value={String(z.value)}>
-                      {z.label}
+                      {t(z.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>

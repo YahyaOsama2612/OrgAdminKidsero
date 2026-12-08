@@ -3,10 +3,12 @@ import api from "@/api/axios";
 import { unwrapList } from "@/lib/response";
 import { Checkbox } from "@/components/ui/checkbox";
 import LoadingSpinner from "./LoadingSpinner";
+import { useT } from "@/store/useLangStore";
 
 // Role permissions (contract 1.11/1.12). value = [{ name, actions: [] }]
 // `endpoint` returns every permission with its possible actions.
 export default function PermissionMatrix({ endpoint, value, onChange }) {
+  const t = useT();
   const current = Array.isArray(value) ? value : [];
   const { data: all = [], isLoading } = useQuery({
     queryKey: ["role-permissions", endpoint],
@@ -40,20 +42,20 @@ export default function PermissionMatrix({ endpoint, value, onChange }) {
             type="button"
             onClick={() => toggleRow(p)}
             className="w-44 text-left font-semibold text-slate-700 hover:text-primary"
-            title="Toggle all"
+            title={t("Toggle all")}
           >
-            {p.name}
+            {t(p.name)}
           </button>
           {(p.actions || []).map((a) => (
             <label key={a} className="flex items-center gap-2 text-sm text-slate-600 cursor-pointer">
               <Checkbox checked={!!has(p.name, a)} onCheckedChange={() => toggle(p.name, a)} />
-              {a}
+              {t(a)}
             </label>
           ))}
         </div>
       ))}
       {all.length === 0 && (
-        <p className="px-4 py-6 text-sm text-slate-400 text-center">No permissions returned by the server.</p>
+        <p className="px-4 py-6 text-sm text-slate-400 text-center">{t("No permissions returned by the server.")}</p>
       )}
     </div>
   );

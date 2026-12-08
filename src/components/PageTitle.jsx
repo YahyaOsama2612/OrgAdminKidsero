@@ -1,5 +1,8 @@
 // Same header style as GenericDataTable, for pages that are not a table
+import { useT } from "@/store/useLangStore";
+
 export default function PageTitle({ title, subtitle, children }) {
+  const t = useT();
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-slate-100">
       <div className="flex items-center gap-4">
@@ -8,10 +11,10 @@ export default function PageTitle({ title, subtitle, children }) {
         </div>
         <div className="space-y-0.5">
           <h2 className="text-xl font-bold text-slate-800 tracking-tight dark:text-slate-100">
-            {title}
+            {t(title)}
           </h2>
           {subtitle && (
-            <p className="text-xs text-slate-400 font-medium">{subtitle}</p>
+            <p className="text-xs text-slate-400 font-medium">{t(subtitle)}</p>
           )}
         </div>
       </div>

@@ -26,9 +26,6 @@ export default function FinancialDepartment() {
       cell: ({ row }) => (
         <div className="text-left">
           <div className="font-medium text-slate-800">{pick(row.original, "name")}</div>
-          {row.original.nameAr && row.original.name !== row.original.nameAr && (
-            <div className="text-xs text-slate-400">{row.original.nameAr}</div>
-          )}
         </div>
       ),
     },

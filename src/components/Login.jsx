@@ -6,10 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLogin } from "@/hooks/useLogin";
 import { APP_NAME } from "@/config/api";
+import { useT } from "@/store/useLangStore";
 
 const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
+  const t = useT();
 
   const { mutate, isPending } = useLogin();
 
@@ -41,10 +43,10 @@ const LoginPage = () => {
               className="mx-auto mb-8 w-48 h-48 object-contain rounded-3xl shadow-2xl bg-white/10 p-2"
             />
             <h1 className="text-5xl font-black tracking-tighter">
-              WELCOME TO KIDSERO
+              {t("WELCOME TO KIDSERO")}
             </h1>
             <p className="mt-4 text-xl font-medium opacity-90">
-              Safe school rides, managed in one place
+              {t("Safe school rides, managed in one place")}
             </p>
           </div>
         </div>
@@ -64,7 +66,7 @@ const LoginPage = () => {
               Kidsero
             </h2>
             <p className="mt-6 text-2xl font-bold text-gray-800">
-              Sign in to the {APP_NAME} panel
+              {t("Sign in to the {{app}} panel", { app: t(APP_NAME) })}
             </p>
           </div>
 
@@ -72,13 +74,13 @@ const LoginPage = () => {
             {/* Email */}
             <div className="space-y-2">
               <Label htmlFor="email" className="text-gray-600 font-semibold">
-                Your Email
+                {t("Your Email")}
               </Label>
               <Input
                 id="email"
                 name="email"
                 type="email"
-                placeholder="Enter your email"
+                placeholder={t("Enter your email")}
                 required
                 autoFocus
                 className="h-14 border-gray-200 focus-visible:ring-primary"
@@ -88,7 +90,7 @@ const LoginPage = () => {
             {/* Password */}
             <div className="space-y-2">
               <Label htmlFor="password" className="text-gray-600 font-semibold">
-                Password
+                {t("Password")}
               </Label>
               <div className="relative">
                 <Input
@@ -103,7 +105,7 @@ const LoginPage = () => {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute inset-y-0 end-4 flex items-center text-gray-400 hover:text-gray-600"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={t(showPassword ? "Hide password" : "Show password")}
                 >
                   {showPassword ? <EyeOff size={22} /> : <Eye size={22} />}
                 </button>
@@ -115,7 +117,7 @@ const LoginPage = () => {
               disabled={isPending}
               className="h-14 w-full bg-primary text-lg font-bold text-primary-foreground hover:bg-primary/80 shadow-lg shadow-blue-200 transition-all active:scale-[0.98]"
             >
-              {isPending ? "Signing in..." : "Sign in"}
+              {t(isPending ? "Signing in..." : "Sign in")}
             </Button>
           </form>
         </div>

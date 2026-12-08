@@ -6,9 +6,11 @@ import PermissionMatrix from "@/components/PermissionMatrix";
 import { Label } from "@/components/ui/label";
 import { useRecord } from "@/hooks/useRecord";
 import { API } from "@/config/api";
+import { useT } from "@/store/useLangStore";
 
 // Roles (contract 1.11-1.13): name + [{ name, actions[] }]
 const RoleAdd = () => {
+  const t = useT();
   const { id } = useParams();
   const { record, isFetching } = useRecord("role", `${API}/role`, id);
 
@@ -35,7 +37,7 @@ const RoleAdd = () => {
     >
       {(form) => (
         <div className="space-y-2">
-          <Label>Permissions</Label>
+          <Label>{t("Permissions")}</Label>
           <Controller
             name="permissions"
             control={form.control}

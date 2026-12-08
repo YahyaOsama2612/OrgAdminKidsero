@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { useT } from "@/store/useLangStore";
 
 const tones = {
   green: "bg-emerald-50 text-emerald-600",
@@ -10,6 +11,7 @@ const tones = {
 
 // Pill used in table cells: <StatusBadge tone="green">active</StatusBadge>
 export default function StatusBadge({ tone = "gray", children }) {
+  const t = useT();
   return (
     <span
       className={cn(
@@ -17,7 +19,7 @@ export default function StatusBadge({ tone = "gray", children }) {
         tones[tone] || tones.gray,
       )}
     >
-      {children}
+      {typeof children === "string" ? t(children) : children}
     </span>
   );
 }

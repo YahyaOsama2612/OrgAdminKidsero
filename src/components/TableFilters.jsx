@@ -4,9 +4,11 @@ import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import SelectBox from "./SelectBox";
 import { useOptions } from "@/hooks/useOptions";
+import { useT } from "@/store/useLangStore";
 
 // One filter: { key, label, type: "select" | "text" | "date", options?, endpoint?, optionLabel? }
 function FilterField({ f, value, onChange }) {
+  const t = useT();
   const { options: loaded } = useOptions(f.endpoint, {
     label: f.optionLabel,
     enabled: f.type === "select" && !f.options,
@@ -15,7 +17,7 @@ function FilterField({ f, value, onChange }) {
   if (f.type === "select") {
     return (
       <SelectBox
-        allLabel={f.label}
+        allLabel={t(f.label)}
         options={f.options || loaded}
         value={value}
         onChange={onChange}
@@ -25,8 +27,8 @@ function FilterField({ f, value, onChange }) {
   return (
     <Input
       type={f.type || "text"}
-      placeholder={f.label}
-      title={f.label}
+      placeholder={t(f.label)}
+      title={t(f.label)}
       value={value || ""}
       onChange={(e) => onChange(e.target.value)}
       className="h-10 bg-white"
@@ -36,6 +38,7 @@ function FilterField({ f, value, onChange }) {
 
 // Filter bar shown above GenericDataTable; values go to usePaginatedList(…, filters)
 export default function TableFilters({ filters = [], value, onChange }) {
+  const t = useT();
   if (!filters.length) return null;
   const active = Object.values(value || {}).some((v) => v !== "" && v != null);
   return (
@@ -43,7 +46,7 @@ export default function TableFilters({ filters = [], value, onChange }) {
       {filters.map((f) => (
         <div key={f.key} className="w-full sm:w-52 space-y-1">
           {f.type === "date" && (
-            <Label className="text-xs text-slate-500">{f.label}</Label>
+            <Label className="text-xs text-slate-500">{t(f.label)}</Label>
           )}
           <FilterField
             f={f}
@@ -54,7 +57,7 @@ export default function TableFilters({ filters = [], value, onChange }) {
       ))}
       {active && (
         <Button variant="ghost" className="h-10 gap-1" onClick={() => onChange({})}>
-          <X className="h-4 w-4" /> Clear
+          <X className="h-4 w-4" /> {t("Clear")}
         </Button>
       )}
     </div>

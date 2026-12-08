@@ -7,11 +7,13 @@ import { LayoutGrid, Search } from "lucide-react"; // استيراد Search
 import { Input } from "@/components/ui/input"; // استيراد Input
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useT } from "@/store/useLangStore";
 
 export default function Home() {
   const setActiveModule = useSidebarStore((s) => s.setActiveModule);
   const user = useAuthStore((s) => s.user);
   const navigate = useNavigate();
+  const t = useT();
   const [globalFilter, setGlobalFilter] = useState("");
 
   // فتح الموديول + الانتقال المباشر لأول عنصر مسموح بيه جواه
@@ -35,10 +37,13 @@ export default function Home() {
 
   // 2. فلترة بالبحث النصي على النتيجة المفلترة بالـ permissions
   const filteredModules = permittedModules.filter((module) => {
-    const searchTerm = globalFilter.toLowerCase();
-    const matchesModuleName = module.name.toLowerCase().includes(searchTerm);
+    const searchTerm = globalFilter.trim().toLowerCase();
+    const matchesModuleName =
+      module.name.toLowerCase().includes(searchTerm) ||
+      t(module.name).toLowerCase().includes(searchTerm);
     const matchesItems = module.items.some((item) =>
-      item.title.toLowerCase().includes(searchTerm),
+      item.title.toLowerCase().includes(searchTerm) ||
+      t(item.title).toLowerCase().includes(searchTerm),
     );
     return matchesModuleName || matchesItems;
   });
@@ -49,17 +54,17 @@ export default function Home() {
       <div className="space-y-5">
         <div>
           <h1 className="text-xl font-bold text-foreground tracking-tight">
-            Modules
+            {t("Modules")}
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Everything you can manage, in one place
+            {t("Everything you can manage, in one place")}
           </p>
         </div>
 
         <div className="relative w-full max-w-md">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search modules..."
+            placeholder={t("Search modules...")}
             value={globalFilter}
             onChange={(e) => setGlobalFilter(e.target.value)}
             className="pl-10 h-11 rounded-xl border-border/60 bg-card shadow-sm focus-visible:ring-primary"
@@ -73,12 +78,15 @@ export default function Home() {
           const Icon = module.icon || LayoutGrid;
           const visibleItems = module.items.filter((item) =>
             globalFilter
-              ? item.title.toLowerCase().includes(globalFilter.toLowerCase())
+              ? item.title.toLowerCase().includes(globalFilter.toLowerCase()) ||
+                t(item.title).toLowerCase().includes(globalFilter.toLowerCase())
               : true,
           );
           // وصف الكارت = أسماء كل الأقسام اللي جواه، كاملة من غير قص
           const description =
-            module.description || visibleItems.map((i) => i.title).join(", ");
+            module.description
+              ? t(module.description)
+              : visibleItems.map((i) => t(i.title)).join(", ");
 
           return (
             <Card
@@ -96,7 +104,7 @@ export default function Home() {
 
                 <div className="space-y-1.5">
                   <h2 className="text-lg font-bold text-foreground">
-                    {module.name}
+                    {t(module.name)}
                   </h2>
                   {description && (
                     <p className="text-sm text-foreground/70 font-medium leading-relaxed">
@@ -117,10 +125,10 @@ export default function Home() {
             <Search size={16} className="text-muted-foreground" />
           </div>
           <p className="text-sm font-medium text-foreground">
-            No results found
+            {t("No results found")}
           </p>
           <p className="text-xs text-muted-foreground mt-1">
-            Try a different keyword
+            {t("Try a different keyword")}
           </p>
         </div>
       )}

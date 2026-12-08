@@ -9,7 +9,7 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 import { Button } from "@/components/ui/button";
 import { useRecord } from "@/hooks/useRecord";
 import { usePaginatedList } from "@/hooks/usePaginatedList";
-import { usePick } from "@/store/useLangStore";
+import { usePick, useT } from "@/store/useLangStore";
 import { API } from "@/config/api";
 import RequestPayoutDialog from "./RequestPayoutDialog";
 
@@ -36,6 +36,7 @@ export default function FinancialDepartmentPayouts() {
   const { id } = useParams();
   const navigate = useNavigate();
   const pick = usePick();
+  const t = useT();
   const [filters, setFilters] = useState({});
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -102,7 +103,7 @@ export default function FinancialDepartmentPayouts() {
             variant="outline"
             size="icon"
             onClick={() => navigate("/financial-departments")}
-            title="Back to Financial Departments"
+            title={t("Back to Financial Departments")}
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>
@@ -127,7 +128,7 @@ export default function FinancialDepartmentPayouts() {
             onClick={() => setDialogOpen(true)}
           >
             <Banknote className="h-4 w-4" />
-            Request Payout
+            {t("Request Payout")}
           </Button>
         )}
       </div>

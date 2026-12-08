@@ -28,7 +28,7 @@ export default function Student() {
   const columns = [
     { id: "photo", header: "", cell: ({ row }) => <ImageCell src={row.original.studentImage} /> },
     { accessorKey: "studentCode", header: "Code" },
-    { accessorKey: "name", header: "Name" },
+    { id: "name", header: "Name", cell: ({ row }) => pick(row.original, "name") || "–" },
     { accessorKey: "grade", header: "Grade" },
     { accessorKey: "classroom", header: "Class" },
     { id: "zone", header: "Zone", cell: ({ row }) => pick(row.original, "zoneName") || "–" },

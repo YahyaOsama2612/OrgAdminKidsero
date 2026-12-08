@@ -13,12 +13,13 @@ import {
 } from "@/components/ui/dialog";
 import { usePaginatedList } from "@/hooks/usePaginatedList";
 import { usePermissions } from "@/hooks/usePermissions";
-import { usePick } from "@/store/useLangStore";
+import { usePick, useT } from "@/store/useLangStore";
 import { API } from "@/config/api";
 
 export default function Zone() {
   const navigate = useNavigate();
   const pick = usePick();
+  const t = useT();
   const perms = usePermissions("zones");
   const list = usePaginatedList("zones", `${API}/zones`);
   const [mapZone, setMapZone] = useState(null);
@@ -71,7 +72,7 @@ export default function Zone() {
       >
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{mapZone ? pick(mapZone, "name") : "Zone Map"}</DialogTitle>
+            <DialogTitle>{mapZone ? pick(mapZone, "name") : t("Zone Map")}</DialogTitle>
           </DialogHeader>
           {mapZone && (
             <ZoneMapPicker

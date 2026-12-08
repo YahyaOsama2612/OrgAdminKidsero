@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { unwrap } from "@/lib/response";
 import { TRIP_STATUSES } from "@/config/options";
 import { API } from "@/config/api";
+import { useT } from "@/store/useLangStore";
 
 function StatCard({ label, value, icon: Icon, tone = "bg-primary/10 text-primary" }) {
   return (
@@ -53,6 +54,7 @@ function BarCard({ title, data }) {
 }
 
 export default function Dashboard() {
+  const t = useT();
   const [q, setQ] = useState({ startDate: "", endDate: "", tripStatus: "" });
   const params = Object.fromEntries(Object.entries(q).filter(([, v]) => v));
 
@@ -61,27 +63,27 @@ export default function Dashboard() {
     queryFn: async () => unwrap((await api.get(`${API}/dashboard`, { params })).data),
   });
 
-  const byStatus = Object.entries(d?.tripsByStatus || {}).map(([name, value]) => ({ name, value }));
+  const byStatus = Object.entries(d?.tripsByStatus || {}).map(([name, value]) => ({ name: t(name), value }));
   const byTime = [
-    { name: "Morning", value: d?.morningRides || 0 },
-    { name: "Afternoon", value: d?.afternoonRides || 0 },
+    { name: t("Morning"), value: d?.morningRides || 0 },
+    { name: t("Afternoon"), value: d?.afternoonRides || 0 },
   ];
 
   return (
     <div className="container mx-auto py-10 space-y-6">
       <PageTitle title="Dashboard" subtitle="Your organization at a glance">
         <div className="space-y-1">
-          <Label className="text-xs text-slate-500">From</Label>
+          <Label className="text-xs text-slate-500">{t("From")}</Label>
           <Input type="date" className="h-10 bg-white" value={q.startDate}
             onChange={(e) => setQ({ ...q, startDate: e.target.value })} />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs text-slate-500">To</Label>
+          <Label className="text-xs text-slate-500">{t("To")}</Label>
           <Input type="date" className="h-10 bg-white" value={q.endDate}
             onChange={(e) => setQ({ ...q, endDate: e.target.value })} />
         </div>
         <div className="w-48 space-y-1">
-          <Label className="text-xs text-slate-500">Trip status</Label>
+          <Label className="text-xs text-slate-500">{t("Trip status")}</Label>
           <SelectBox allLabel="All trip statuses" options={TRIP_STATUSES} value={q.tripStatus}
             onChange={(v) => setQ({ ...q, tripStatus: v })} />
         </div>
@@ -92,18 +94,18 @@ export default function Dashboard() {
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <StatCard label="Active rides" value={d.activeRides} icon={Activity} />
-            <StatCard label="Completed rides" value={d.completedRides} icon={CheckCircle2} tone="bg-emerald-50 text-emerald-600" />
-            <StatCard label="Canceled rides" value={d.canceledRides} icon={XCircle} tone="bg-red-50 text-red-600" />
-            <StatCard label="Routes" value={d.routes} icon={RouteIcon} />
-            <StatCard label="Vehicles" value={d.vehiclesNum} icon={Bus} />
-            <StatCard label="Drivers" value={d.driversNum} icon={UserRound} />
-            <StatCard label="Coordinators" value={d.coordinatorsNum} icon={UserCheck} />
-            <StatCard label="Students" value={d.studentsNum} icon={GraduationCap} />
+            <StatCard label={t("Active rides")} value={d.activeRides} icon={Activity} />
+            <StatCard label={t("Completed rides")} value={d.completedRides} icon={CheckCircle2} tone="bg-emerald-50 text-emerald-600" />
+            <StatCard label={t("Canceled rides")} value={d.canceledRides} icon={XCircle} tone="bg-red-50 text-red-600" />
+            <StatCard label={t("Routes")} value={d.routes} icon={RouteIcon} />
+            <StatCard label={t("Vehicles")} value={d.vehiclesNum} icon={Bus} />
+            <StatCard label={t("Drivers")} value={d.driversNum} icon={UserRound} />
+            <StatCard label={t("Coordinators")} value={d.coordinatorsNum} icon={UserCheck} />
+            <StatCard label={t("Students")} value={d.studentsNum} icon={GraduationCap} />
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <BarCard title="Trips by status" data={byStatus} />
-            <BarCard title="Morning vs afternoon" data={byTime} />
+            <BarCard title={t("Trips by status")} data={byStatus} />
+            <BarCard title={t("Morning vs afternoon")} data={byTime} />
           </div>
         </>
       )}

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { useT } from "@/store/useLangStore";
 
 const DEFAULT_CENTER = [30.0444, 31.2357]; // Cairo fallback
 
@@ -63,6 +64,7 @@ export function PointMapPicker({
   height = "320px",
   readOnly = false,
 }) {
+  const t = useT();
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const layerRef = useRef(null);
@@ -153,7 +155,7 @@ export function PointMapPicker({
       />
       {!readOnly && (
         <p className="text-xs text-slate-400">
-          Click on the map or drag the pin to set the pickup point coordinates.
+          {t("Click on the map or drag the pin to set the pickup point coordinates.")}
         </p>
       )}
     </div>
@@ -173,6 +175,7 @@ export function ZoneMapPicker({
   height = "360px",
   readOnly = false,
 }) {
+  const t = useT();
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const layerRef = useRef(null);
@@ -336,8 +339,8 @@ export function ZoneMapPicker({
       {!readOnly && (
         <p className="text-xs text-slate-400">
           {zoneType === "circle"
-            ? "Click on the map or drag the center pin to move the zone center."
-            : "Click on the map to add polygon vertices, or drag numbered pins to adjust."}
+            ? t("Click on the map or drag the center pin to move the zone center.")
+            : t("Click on the map to add polygon vertices, or drag numbered pins to adjust.")}
         </p>
       )}
     </div>

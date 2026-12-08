@@ -1,17 +1,19 @@
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Plus, Trash2 } from "lucide-react";
+import { useT } from "@/store/useLangStore";
 
 const num = (v) => (v === "" ? "" : Number(v));
 
 // { lat, lng }
 export function LatLngInput({ value, onChange }) {
+  const t = useT();
   const v = value || { lat: "", lng: "" };
   return (
     <div className="grid grid-cols-2 gap-3">
-      <Input type="number" step="any" placeholder="Latitude" value={v.lat ?? ""}
+      <Input type="number" step="any" placeholder={t("Latitude")} value={v.lat ?? ""}
         onChange={(e) => onChange({ ...v, lat: num(e.target.value) })} />
-      <Input type="number" step="any" placeholder="Longitude" value={v.lng ?? ""}
+      <Input type="number" step="any" placeholder={t("Longitude")} value={v.lng ?? ""}
         onChange={(e) => onChange({ ...v, lng: num(e.target.value) })} />
     </div>
   );
@@ -19,6 +21,7 @@ export function LatLngInput({ value, onChange }) {
 
 // Polygon: [{ lat, lng }], at least 3 points
 export function PointsEditor({ value, onChange }) {
+  const t = useT();
   const pts = value?.length
     ? value
     : [{ lat: "", lng: "" }, { lat: "", lng: "" }, { lat: "", lng: "" }];
@@ -38,9 +41,9 @@ export function PointsEditor({ value, onChange }) {
       ))}
       <Button type="button" variant="outline" className="gap-2"
         onClick={() => onChange([...pts, { lat: "", lng: "" }])}>
-        <Plus className="h-4 w-4" /> Add point
+        <Plus className="h-4 w-4" /> {t("Add point")}
       </Button>
-      <p className="text-xs text-slate-400">A polygon needs at least 3 points.</p>
+      <p className="text-xs text-slate-400">{t("A polygon needs at least 3 points.")}</p>
     </div>
   );
 }

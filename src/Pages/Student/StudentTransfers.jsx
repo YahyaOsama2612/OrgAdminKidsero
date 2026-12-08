@@ -22,6 +22,7 @@ import { usePaginatedList } from "@/hooks/usePaginatedList";
 import { usePick } from "@/store/useLangStore";
 import { errorDetails, errorMessage } from "@/lib/errors";
 import { API } from "@/config/api";
+import { useT } from "@/store/useLangStore";
 
 const statusTone = {
   pending: "amber",
@@ -45,6 +46,7 @@ const filtersConfig = [
 ];
 
 export default function StudentTransfers() {
+  const t = useT();
   const pick = usePick();
   const queryClient = useQueryClient();
   const [filters, setFilters] = useState({});
@@ -79,7 +81,7 @@ export default function StudentTransfers() {
         const st = row.original.student;
         return (
           <div className="text-left">
-            <div className="font-medium text-slate-800">{st?.name || "–"}</div>
+            <div className="font-medium text-slate-800">{pick(st, "name") || "–"}</div>
             {st?.studentCode && (
               <div className="text-xs font-mono text-slate-400">
                 {st.studentCode}
@@ -171,18 +173,18 @@ export default function StudentTransfers() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Cancel transfer request?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Cancel transfer request?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This will cancel the pending transfer request for{" "}
+              {t("This will cancel the pending transfer request for")}{" "}
               <span className="font-semibold">
-                {cancelTarget?.student?.name || "this student"}
+                {pick(cancelTarget?.student, "name") || t("this student")}
               </span>
-              . The student will remain in their current organization.
+              {t(". The student will remain in their current organization.")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={cancelMutation.isPending}>
-              Keep
+              {t("Keep")}
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => {

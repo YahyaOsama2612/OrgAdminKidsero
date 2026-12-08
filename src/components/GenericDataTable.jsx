@@ -34,6 +34,7 @@ import LoadingSpinner from "./LoadingSpinner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/api/axios";
 import { toast } from "sonner";
+import { useT } from "@/store/useLangStore";
 
 // يبني قائمة أرقام الصفحات مع نقاط "..." للفجوات الكبيرة
 function getPaginationRange(currentPage, totalPages) {
@@ -86,6 +87,7 @@ export default function GenericDataTable({
   sortByDate = true,
   showTopScrollbar = false,
 }) {
+  const t = useT();
   const [globalFilter, setGlobalFilter] = useState("");
   const [deleteId, setDeleteId] = useState(null);
   const [topScrollWidth, setTopScrollWidth] = useState(0);
@@ -119,11 +121,11 @@ export default function GenericDataTable({
       if (queryKey) {
         queryClient.invalidateQueries([queryKey]);
       }
-      toast.success("Status updated successfully");
+      toast.success(t("Status updated successfully"));
     },
     onError: (error) => {
       console.error("Failed to update status:", error);
-      toast.error("Failed to update status");
+      toast.error(t("Failed to update status"));
     },
   });
 
@@ -202,7 +204,7 @@ export default function GenericDataTable({
                       : "bg-slate-100 text-slate-500",
                   )}
                 >
-                  {isActive ? "Active" : "Inactive"}
+                  {t(isActive ? "Active" : "Inactive")}
                 </span>
               </div>
             );
@@ -357,11 +359,11 @@ export default function GenericDataTable({
 
           <div className="space-y-0.5">
             <h2 className="text-xl font-bold text-slate-800 tracking-tight dark:text-slate-100">
-              {title}
+              {t(title)}
             </h2>
             <p className="text-xs text-slate-400 font-medium">
-              Manage and monitor{" "}
-              <span className="font-semibold text-primary">{title}</span>
+              {t("Manage and monitor")}{" "}
+              <span className="font-semibold text-primary">{t(title)}</span>
               {isServerPaginated &&
                 typeof serverPagination.total === "number" && (
                   <> · {serverPagination.total.toLocaleString()} total</>
@@ -376,7 +378,7 @@ export default function GenericDataTable({
             <Search className="absolute top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 left-3" />
             <Input
               placeholder={
-                "Search..."
+                t("Search...")
               }
               value={globalFilter ?? ""}
               onChange={(e) => {
@@ -399,7 +401,7 @@ export default function GenericDataTable({
               className="h-10 rounded-xl font-medium shadow-sm hover:opacity-95 bg-primary text-primary-foreground gap-2 shrink-0 transition-all"
             >
               <Plus className="h-4 w-4" />
-              <span>Add New</span>
+              <span>{t("Add New")}</span>
             </Button>
           )}
         </div>
@@ -431,10 +433,12 @@ export default function GenericDataTable({
                       key={header.id}
                       className="h-14 align-middle text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 py-4 px-6 text-center"
                     >
-                      {flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
+                      {typeof header.column.columnDef.header === "string"
+                        ? t(header.column.columnDef.header)
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
                     </TableHead>
                   ))}
                 </TableRow>
@@ -489,7 +493,7 @@ export default function GenericDataTable({
                     colSpan={tableColumns.length}
                     className="text-center h-48 text-sm text-slate-400 font-medium"
                   >
-                    No data found
+                    {t("No data found")}
                   </TableCell>
                 </TableRow>
               )}

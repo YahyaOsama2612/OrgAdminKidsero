@@ -5,12 +5,13 @@ import StatusBadge from "@/components/StatusBadge";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { Card, CardContent } from "@/components/ui/card";
 import { unwrap } from "@/lib/response";
-import { usePick } from "@/store/useLangStore";
+import { usePick, useT } from "@/store/useLangStore";
 import { API } from "@/config/api";
 
 // Organization profile (read only)
 export default function Profile() {
   const pick = usePick();
+  const t = useT();
   const { data: o, isLoading } = useQuery({
     queryKey: ["profile"],
     queryFn: async () => unwrap((await api.get(`${API}/profile`)).data),
@@ -19,16 +20,16 @@ export default function Profile() {
   if (isLoading || !o) return <LoadingSpinner className="py-24" />;
 
   const rows = [
-    ["Email", o.email],
-    ["Phone", o.phone],
-    ["Address", pick(o, "address")],
-    ["City", pick(o, "cityName")],
-    ["Country", pick(o, "countryName")],
-    ["Type", pick(o, "orgTypeName")],
-    ["Collects cash itself", o.orgCollectCash ? "Yes" : "No"],
-    ["Cutting date", o.cuttingDate || "Global default"],
-    ["Due duration", o.dueDuration != null ? `${o.dueDuration} days` : "Global default"],
-    ["Collect date", o.collectDate || "Global default"],
+    [t("Email"), o.email],
+    [t("Phone"), o.phone],
+    [t("Address"), pick(o, "address")],
+    [t("City"), pick(o, "cityName")],
+    [t("Country"), pick(o, "countryName")],
+    [t("Type"), pick(o, "orgTypeName")],
+    [t("Collects cash itself"), o.orgCollectCash ? t("Yes") : t("No")],
+    [t("Cutting date"), o.cuttingDate ? o.cuttingDate : t("Global default")],
+    [t("Due duration"), o.dueDuration != null ? `${o.dueDuration} ${t("days")}` : t("Global default")],
+    [t("Collect date"), o.collectDate ? o.collectDate : t("Global default")],
   ];
 
   return (

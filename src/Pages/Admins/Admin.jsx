@@ -12,7 +12,7 @@ export default function Admin() {
   const list = usePaginatedList("admins", `${API}/admin`);
 
   const columns = [
-    { accessorKey: "name", header: "Name" },
+    { id: "name", header: "Name", cell: ({ row }) => pick(row.original, "name") || "–" },
     { accessorKey: "email", header: "Email" },
     {
       id: "role",

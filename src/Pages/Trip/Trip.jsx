@@ -7,34 +7,35 @@ import StatusBadge from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { usePaginatedList } from "@/hooks/usePaginatedList";
 import { usePermissions } from "@/hooks/usePermissions";
-import { usePick } from "@/store/useLangStore";
+import { usePick, useT } from "@/store/useLangStore";
 import { RIDE_TYPES, TRIP_STATUSES, TRIP_STATUS_TONES } from "@/config/options";
 import { API } from "@/config/api";
 
 const filtersConfig = [
   { key: "status", label: "All statuses", type: "select", options: TRIP_STATUSES },
   { key: "rideType", label: "All ride types", type: "select", options: RIDE_TYPES },
-  { key: "driverId", label: "All drivers", type: "select", endpoint: `${API}/drivers`, optionLabel: (o) => o.name },
+  { key: "driverId", label: "All drivers", type: "select", endpoint: `${API}/drivers`, optionLabel: (o, pick) => pick(o, "name") },
   { key: "vehicleId", label: "All vehicles", type: "select", endpoint: `${API}/vehicles`, optionLabel: (o) => `Bus ${o.busNum}` },
   { key: "startDate", label: "Starts after", type: "date" },
   { key: "endDate", label: "Ends before", type: "date" },
 ];
 
-const schedule = (r) =>
-  `${r.startDate}${r.endDate ? ` to ${r.endDate}` : r.repeatType === "unlimited" ? " onward" : ""} at ${r.startTime}`;
+const schedule = (r, t) =>
+  `${r.startDate}${r.endDate ? ` ${t("to")} ${r.endDate}` : r.repeatType === "unlimited" ? ` ${t("onward")}` : ""} ${t("at")} ${r.startTime}`;
 
 export default function Trip() {
   const navigate = useNavigate();
   const pick = usePick();
+  const t = useT();
   const perms = usePermissions("trips");
   const [filters, setFilters] = useState({});
   const list = usePaginatedList("trips", `${API}/trips`, filters);
 
   const columns = [
     { id: "name", header: "Trip", cell: ({ row }) => pick(row.original, "rideName") },
-    { accessorKey: "rideType", header: "Type" },
-    { id: "schedule", header: "Schedule", cell: ({ row }) => schedule(row.original) },
-    { id: "driver", header: "Driver", cell: ({ row }) => row.original.driver?.name || "–" },
+    { id: "rideType", header: "Type", cell: ({ row }) => <StatusBadge tone="blue">{row.original.rideType}</StatusBadge> },
+    { id: "schedule", header: "Schedule", cell: ({ row }) => schedule(row.original, t) },
+    { id: "driver", header: "Driver", cell: ({ row }) => pick(row.original.driver, "name") || "–" },
     { id: "vehicle", header: "Vehicle", cell: ({ row }) => (row.original.vehicle ? `Bus ${row.original.vehicle.busNum}` : "–") },
     { id: "students", header: "Students", cell: ({ row }) => row.original.students?.length ?? "–" },
     {

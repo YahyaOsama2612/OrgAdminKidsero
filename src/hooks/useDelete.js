@@ -2,8 +2,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axios';
 import { toast } from 'sonner';
 import { errorMessage } from '@/lib/errors';
+import useLangStore from '@/store/useLangStore';
+import { translate } from '@/lib/i18n';
 
 export const useDelete = (url, onSuccessKey) => {
+    const lang = useLangStore((state) => state.lang);
     const queryClient = useQueryClient();
 
     return useMutation({
@@ -15,7 +18,7 @@ export const useDelete = (url, onSuccessKey) => {
             if (onSuccessKey) {
                 queryClient.invalidateQueries({ queryKey: [onSuccessKey] });
             }
-            toast.success("Deleted");
+            toast.success(translate(lang, "Deleted"));
         },
         onError: (error) => {
             // e.g. 409 when the record is still in use
