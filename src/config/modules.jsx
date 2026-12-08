@@ -68,7 +68,7 @@ export const modules = [
       { title: "Financial Departments", url: "/financial-departments", icon: Landmark, module: "financial_departments" },
       { title: "Roles", url: "/roles", icon: ShieldCheck, module: "roles" },
       { title: "Admins", url: "/admins", icon: UserCog, module: "admins" },
-      { title: "Profile", url: "/profile", icon: UserCircle2 },
+      
     ],
   },
 ];
