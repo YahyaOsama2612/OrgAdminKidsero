@@ -85,7 +85,13 @@ export function AppSidebar() {
 
                 return (
                   <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild tooltip={t(item.title)}>
+                    <SidebarMenuButton
+                      asChild
+                      tooltip={{
+                        children: t(item.title),
+                        className: "whitespace-nowrap",
+                      }}
+                    >
                       <Link
                         to={item.url}
                         className={`${menuItemClass} ${
@@ -102,7 +108,7 @@ export function AppSidebar() {
                         )}
 
                         {open && (
-                          <span className="text-sm font-medium">
+                          <span className="whitespace-nowrap text-[13px] font-medium">
                             {t(item.title)}
                           </span>
                         )}
