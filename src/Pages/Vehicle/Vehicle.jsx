@@ -7,6 +7,7 @@ import { usePaginatedList } from "@/hooks/usePaginatedList";
 import { usePermissions } from "@/hooks/usePermissions";
 import { usePick } from "@/store/useLangStore";
 import { API } from "@/config/api";
+import { IMPORT_CONFIGS } from "@/config/imports";
 
 const filtersConfig = [
   { key: "vehicleTypeId", label: "All types", type: "select", endpoint: `${API}/vehicles/types` },
@@ -40,6 +41,7 @@ export default function Vehicle() {
         deleteApiUrl={perms.del ? `${API}/vehicles` : undefined}
         onAdd={perms.add ? () => navigate("/vehicles/add") : undefined}
         onEdit={perms.edit ? (row) => navigate(`/vehicles/edit/${row.id}`) : undefined}
+        importConfig={perms.add ? IMPORT_CONFIGS.vehicles : undefined}
       />
     </div>
   );

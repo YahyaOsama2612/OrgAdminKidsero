@@ -5,6 +5,7 @@ import { usePaginatedList } from "@/hooks/usePaginatedList";
 import { usePermissions } from "@/hooks/usePermissions";
 import { usePick } from "@/store/useLangStore";
 import { API } from "@/config/api";
+import { IMPORT_CONFIGS } from "@/config/imports";
 
 export default function Driver() {
   const navigate = useNavigate();
@@ -31,6 +32,7 @@ export default function Driver() {
         deleteApiUrl={perms.del ? `${API}/drivers` : undefined}
         onAdd={perms.add ? () => navigate("/drivers/add") : undefined}
         onEdit={perms.edit ? (row) => navigate(`/drivers/edit/${row.id}`) : undefined}
+        importConfig={perms.add ? IMPORT_CONFIGS.drivers : undefined}
       />
     </div>
   );

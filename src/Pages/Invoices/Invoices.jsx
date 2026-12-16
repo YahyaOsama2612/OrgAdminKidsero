@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Eye } from "lucide-react";
+import { Eye, FileText } from "lucide-react";
 import api from "@/api/axios";
 import GenericDataTable from "@/components/GenericDataTable";
 import PageTitle from "@/components/PageTitle";
@@ -8,9 +8,12 @@ import StatusBadge from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { usePick, useT } from "@/store/useLangStore";
+import useLangStore, { usePick, useT } from "@/store/useLangStore";
+import useAuthStore from "@/store/useAuthStore";
 import { unwrap } from "@/lib/response";
 import { API } from "@/config/api";
+import DocumentDialog from "@/components/invoice/DocumentDialog";
+import InvoiceDocument from "@/components/invoice/InvoiceDocument";
 
 // Organization invoices (contract 2.10): GET /invoice?startDate&endDate
 export default function Invoices() {
@@ -18,6 +21,9 @@ export default function Invoices() {
   const t = useT();
   const [form, setForm] = useState({ startDate: "", endDate: "" });
   const [submitted, setSubmitted] = useState(null);
+  const [selectedInvoice, setSelectedInvoice] = useState(null);
+  const lang = useLangStore((state) => state.lang);
+  const user = useAuthStore((state) => state.user);
   const ready = !!(form.startDate && form.endDate);
 
   const { data: rows = [], isFetching } = useQuery({
@@ -29,6 +35,11 @@ export default function Invoices() {
     enabled: !!submitted,
   });
 
+  const { data: profile } = useQuery({
+    queryKey: ["profile"],
+    queryFn: async () => unwrap((await api.get(`${API}/profile`)).data),
+  });
+
   const columns = [
     { accessorKey: "invoiceNum", header: "Invoice" },
     { id: "org", header: "Organization", cell: ({ row }) => pick(row.original, "orgName") },
@@ -38,12 +49,36 @@ export default function Invoices() {
     { accessorKey: "cash", header: "Total" },
     { accessorKey: "remainingCash", header: "Remaining" },
     {
+      id: "note",
+      header: "Note",
+      cell: ({ row }) => (
+        <span className="block max-w-64 whitespace-pre-wrap text-start text-xs text-slate-500">
+          {row.original.note || "–"}
+        </span>
+      ),
+    },
+    {
       id: "status",
       header: "Status",
       cell: ({ row }) => (
         <StatusBadge tone={row.original.paidStatus === "paid" ? "green" : "amber"}>
           {row.original.paidStatus}
         </StatusBadge>
+      ),
+    },
+    {
+      id: "document",
+      header: "Document",
+      cell: ({ row }) => (
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-2"
+          onClick={() => setSelectedInvoice(row.original)}
+        >
+          <FileText className="h-4 w-4" />
+          View invoice
+        </Button>
       ),
     },
   ];
@@ -82,6 +117,20 @@ export default function Invoices() {
           {t("Choose a date range to see invoices.")}
         </div>
       )}
+
+      <DocumentDialog
+        open={!!selectedInvoice}
+        onClose={() => setSelectedInvoice(null)}
+        title={selectedInvoice?.invoiceNum || "Invoice"}
+        lang={lang}
+      >
+        <InvoiceDocument
+          invoice={selectedInvoice}
+          billTo={profile}
+          issuer={{ logo: user?.logo }}
+          lang={lang}
+        />
+      </DocumentDialog>
     </div>
   );
 }

@@ -14,6 +14,7 @@ import { unwrap, unwrapList } from "@/lib/response";
 import { usePick, useT } from "@/store/useLangStore";
 import { useTripSocket } from "@/hooks/useTripSocket";
 import { API } from "@/config/api";
+import TripTrackMap from "@/components/TripTrackMap";
 
 const stopTone = { pending: "gray", approaching: "amber", arrived: "blue", completed: "green" };
 const dotClass = {
@@ -109,13 +110,13 @@ export default function TripTrack() {
   return (
     <div className="container mx-auto py-10 space-y-6">
       {head}
-      {busLocation && (
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between gap-4 pb-3">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <MapPin className="h-4 w-4 text-primary" />
-              Bus Location
-            </CardTitle>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-4 pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <MapPin className="h-4 w-4 text-primary" />
+            Trip map
+          </CardTitle>
+          {busLocation ? (
             <div className="flex items-center gap-3 text-xs text-slate-500">
               <span className="font-mono">
                 {Number(busLocation.lat).toFixed(5)}, {Number(busLocation.lng).toFixed(5)}
@@ -132,16 +133,17 @@ export default function TripTrack() {
                 Open map <ExternalLink className="h-3 w-3" />
               </a>
             </div>
-          </CardHeader>
-          <CardContent>
-            <iframe
-              title="Bus location"
-              className="w-full h-64 rounded-xl border border-slate-200"
-              src={`https://www.openstreetmap.org/export/embed.html?bbox=${Number(busLocation.lng) - 0.008},${Number(busLocation.lat) - 0.006},${Number(busLocation.lng) + 0.008},${Number(busLocation.lat) + 0.006}&layer=mapnik&marker=${busLocation.lat},${busLocation.lng}`}
-            />
-          </CardContent>
-        </Card>
-      )}
+          ) : (
+            <span className="text-xs text-slate-400">Waiting for live bus location</span>
+          )}
+        </CardHeader>
+        <CardContent>
+          <TripTrackMap
+            location={busLocation}
+            pickupPoints={points}
+          />
+        </CardContent>
+      </Card>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <Card>
           <CardHeader>

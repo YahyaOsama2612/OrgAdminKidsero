@@ -16,6 +16,7 @@ import useLangStore, { useT } from "@/store/useLangStore";
 import { hasModulePermission } from "@/lib/permissions";
 import { useNavigate } from "react-router-dom";
 import { HelpCircle, Home } from "lucide-react";
+import OrganizationLogo from "@/components/OrganizationLogo";
 
 const menuItemClass =
   "flex items-center gap-3 px-3 py-2 rounded-xl transition-all duration-200";
@@ -44,11 +45,10 @@ export function AppSidebar() {
   return (
     <Sidebar variant="sidebar" collapsible="icon" side={lang === "ar" ? "right" : "left"}>
       <SidebarHeader className="flex flex-col items-center py-4 gap-3">
-        {/* Kidsero Logo */}
         {open && (
-          <img
-            src="/kidsero-logo.jpg"
-            alt="Kidsero"
+          <OrganizationLogo
+            src={user?.logo}
+            alt={user?.username || "Organization"}
             className="w-20 h-20 object-contain rounded-2xl p-1"
           />
         )}

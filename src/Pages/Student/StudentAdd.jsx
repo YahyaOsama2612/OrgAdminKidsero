@@ -3,7 +3,7 @@ import AddPage from "@/components/AddPage";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { useRecord } from "@/hooks/useRecord";
 import { useOptions } from "@/hooks/useOptions";
-import { nullIfEmpty, onlyKeys, prepareImages, toFormValues } from "@/lib/payload";
+import { onlyKeys, prepareImages, toFormValues } from "@/lib/payload";
 import { API } from "@/config/api";
 
 const KEYS = [
@@ -12,7 +12,8 @@ const KEYS = [
   "classroom",
   "zoneId",
   "parentNum",
-  "braceletNfcId",
+  "parentNum2",
+
   "studentImage",
 ];
 
@@ -27,7 +28,8 @@ const StudentAdd = () => {
     { name: "classroom", label: "Classroom", required: true },
     { name: "zoneId", label: "Zone", type: "select", required: true, options: zones },
     { name: "parentNum", label: "Parent phone", type: "tel", required: true },
-    { name: "braceletNfcId", label: "Bracelet NFC ID" },
+    { name: "parentNum2", label: "Parent phone 2", type: "tel" },
+
     { name: "studentImage", label: "Photo", type: "file", accept: "image/jpeg,image/png", maxSizeMB: 5 },
   ];
 
@@ -41,7 +43,7 @@ const StudentAdd = () => {
       fields={fields}
       initialData={toFormValues(record, { ids: ["zoneId"] })}
       transformPayload={(data) =>
-        prepareImages(nullIfEmpty(onlyKeys(data, KEYS), ["braceletNfcId"]), ["studentImage"])
+        prepareImages(onlyKeys(data, KEYS), ["studentImage"])
       }
       onSuccessAction={() => window.history.back()}
     >

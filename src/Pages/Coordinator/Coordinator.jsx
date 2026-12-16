@@ -5,6 +5,7 @@ import { usePaginatedList } from "@/hooks/usePaginatedList";
 import { usePermissions } from "@/hooks/usePermissions";
 import { usePick } from "@/store/useLangStore";
 import { API } from "@/config/api";
+import { IMPORT_CONFIGS } from "@/config/imports";
 
 export default function Coordinator() {
   const navigate = useNavigate();
@@ -30,6 +31,7 @@ export default function Coordinator() {
         deleteApiUrl={perms.del ? `${API}/coordinators` : undefined}
         onAdd={perms.add ? () => navigate("/coordinators/add") : undefined}
         onEdit={perms.edit ? (row) => navigate(`/coordinators/edit/${row.id}`) : undefined}
+        importConfig={perms.add ? IMPORT_CONFIGS.coordinators : undefined}
       />
     </div>
   );

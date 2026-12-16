@@ -25,6 +25,7 @@ import {
   Pencil,
   Trash2,
   Plus,
+  Upload,
   Search,
   ArrowLeft,
   ArrowRight,
@@ -35,6 +36,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/api/axios";
 import { toast } from "sonner";
 import { useT } from "@/store/useLangStore";
+import ImportRowsDialog from "./ImportRowsDialog";
 
 // يبني قائمة أرقام الصفحات مع نقاط "..." للفجوات الكبيرة
 function getPaginationRange(currentPage, totalPages) {
@@ -86,11 +88,13 @@ export default function GenericDataTable({
   // (e.g. when the parent already sorts the rows itself).
   sortByDate = true,
   showTopScrollbar = false,
+  importConfig,
 }) {
   const t = useT();
   const [globalFilter, setGlobalFilter] = useState("");
   const [deleteId, setDeleteId] = useState(null);
   const [topScrollWidth, setTopScrollWidth] = useState(0);
+  const [importOpen, setImportOpen] = useState(false);
   const topScrollRef = useRef(null);
   const tableScrollRef = useRef(null);
   const navigate = useNavigate();
@@ -395,6 +399,16 @@ export default function GenericDataTable({
             />
           </div>
 
+          {importConfig && (
+            <Button
+              variant="outline"
+              onClick={() => setImportOpen(true)}
+              className="h-10 rounded-xl font-medium gap-2 shrink-0"
+            >
+              <Upload className="h-4 w-4" />
+              <span>{t("Import")}</span>
+            </Button>
+          )}
           {onAdd && (
             <Button
               onClick={onAdd}
@@ -584,6 +598,13 @@ export default function GenericDataTable({
         onSuccessKey={queryKey}
         id={deleteId}
       />
+      {importConfig && (
+        <ImportRowsDialog
+          open={importOpen}
+          onOpenChange={setImportOpen}
+          config={{ ...importConfig, queryKey }}
+        />
+      )}
     </div>
   );
 }

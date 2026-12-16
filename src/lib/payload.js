@@ -35,7 +35,7 @@ export const dropEmpty = (payload, keys) => {
 };
 
 // '' / NaN -> null (nullable dates and numbers)
-export const nullIfEmpty = (payload, keys) => {
+export const nullIfEmpty = (payload, keys = []) => {
   const out = { ...payload };
   keys.forEach((k) => {
     if (out[k] === "" || out[k] === undefined || Number.isNaN(out[k])) out[k] = null;

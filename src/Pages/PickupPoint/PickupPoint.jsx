@@ -15,6 +15,7 @@ import { usePaginatedList } from "@/hooks/usePaginatedList";
 import { usePermissions } from "@/hooks/usePermissions";
 import { usePick } from "@/store/useLangStore";
 import { API } from "@/config/api";
+import { IMPORT_CONFIGS } from "@/config/imports";
 
 const filtersConfig = [
   { key: "zoneId", label: "All zones", type: "select", endpoint: `${API}/zones` },
@@ -68,6 +69,7 @@ export default function PickupPoint() {
         deleteApiUrl={perms.del ? `${API}/pickup-points` : undefined}
         onAdd={perms.add ? () => navigate("/pickup-points/add") : undefined}
         onEdit={perms.edit ? (row) => navigate(`/pickup-points/edit/${row.id}`) : undefined}
+        importConfig={perms.add ? IMPORT_CONFIGS.pickupPoints : undefined}
       />
 
       <Dialog

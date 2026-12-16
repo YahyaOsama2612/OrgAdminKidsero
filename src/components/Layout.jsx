@@ -8,6 +8,7 @@ import useAuthStore from "@/store/useAuthStore";
 import useLangStore, { pickValue, useT } from "@/store/useLangStore";
 import { APP_NAME, HAS_PROFILE } from "@/config/api";
 import { LogOut, ChevronLeft, UserCircle2, Languages } from "lucide-react";
+import OrganizationLogo from "@/components/OrganizationLogo";
 
 import {
   DropdownMenu,
@@ -110,9 +111,15 @@ export default function Layout() {
                   }}
                   className="flex items-center gap-2"
                 >
-                  <img className="h-8 w-8" src="/logo.svg" alt="Kidsero" />
+                  <OrganizationLogo
+                    src={user?.logo}
+                    alt={user?.username || "Organization"}
+                    className="h-8 w-8 rounded-lg object-cover"
+                  />
                   <span className="hidden sm:flex flex-col items-start leading-tight">
-                    <span className="text-lg font-black text-slate-800">Kidsero</span>
+                    <span className="text-lg font-black text-slate-800">
+                      {user?.username || "Kidsero"}
+                    </span>
                     <span className="text-[11px] font-medium text-slate-400">{t(APP_NAME)}</span>
                   </span>
                 </button>

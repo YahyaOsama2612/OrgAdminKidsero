@@ -10,6 +10,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { usePick, useT } from "@/store/useLangStore";
 import { RIDE_TYPES, TRIP_STATUSES, TRIP_STATUS_TONES } from "@/config/options";
 import { API } from "@/config/api";
+import TripHeatmap from "@/components/TripHeatmap";
 
 const filtersConfig = [
   { key: "status", label: "All statuses", type: "select", options: TRIP_STATUSES },
@@ -68,6 +69,7 @@ export default function Trip() {
   return (
     <div className="container mx-auto py-10 space-y-6">
       <TableFilters filters={filtersConfig} value={filters} onChange={setFilters} />
+      <TripHeatmap />
       <GenericDataTable
         title="Trips"
         columns={columns}

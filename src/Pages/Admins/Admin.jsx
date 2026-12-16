@@ -4,6 +4,7 @@ import { usePaginatedList } from "@/hooks/usePaginatedList";
 import { usePermissions } from "@/hooks/usePermissions";
 import { usePick } from "@/store/useLangStore";
 import { API } from "@/config/api";
+import { IMPORT_CONFIGS } from "@/config/imports";
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -36,6 +37,7 @@ export default function Admin() {
         deleteApiUrl={perms.del ? `${API}/admin` : undefined}
         onAdd={perms.add ? () => navigate("/admins/add") : undefined}
         onEdit={perms.edit ? (row) => navigate(`/admins/edit/${row.id}`) : undefined}
+        importConfig={perms.add ? IMPORT_CONFIGS.admins : undefined}
       />
     </div>
   );
