@@ -9,8 +9,16 @@ import { API } from "@/config/api";
 import { unwrapList } from "@/lib/response";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import LoadingSpinner from "@/components/LoadingSpinner";
+import { useTripSocketLocations } from "@/hooks/useTripSocket";
 
 const DEFAULT_CENTER = [30.0444, 31.2357];
+
+const busIcon = L.divIcon({
+  className: "",
+  iconSize: [36, 36],
+  iconAnchor: [18, 18],
+  html: '<div style="width:36px;height:36px;border-radius:50%;background:#1D4E89;color:#fff;border:3px solid #fff;box-shadow:0 2px 8px rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;font-size:18px">🚌</div>',
+});
 
 const locationFromTrack = (track) => {
   const location = track?.currentLocation;
@@ -25,6 +33,7 @@ export default function TripHeatmap() {
   const mapContainerRef = useRef(null);
   const mapRef = useRef(null);
   const heatLayerRef = useRef(null);
+  const busLayerRef = useRef(null);
 
   const query = useQuery({
     queryKey: ["trip-heatmap"],
@@ -37,19 +46,44 @@ export default function TripHeatmap() {
         trips.map(async (trip) => {
           try {
             const trackResponse = await api.get(`${API}/trips/${trip.id}/track`);
-            return locationFromTrack(trackResponse.data?.data);
+            return {
+              tripId: trip.id,
+              point: locationFromTrack(trackResponse.data?.data),
+            };
           } catch (error) {
-            if (error?.response?.status === 409) return null;
+            if (error?.response?.status === 409) {
+              return { tripId: trip.id, point: null };
+            }
             throw error;
           }
         }),
       );
-      return tracks.filter(Boolean);
+      return tracks;
     },
     refetchInterval: 30_000,
   });
 
-  const points = useMemo(() => query.data || [], [query.data]);
+  const tripIds = useMemo(
+    () => (query.data || []).map(({ tripId }) => tripId),
+    [query.data],
+  );
+  const liveLocations = useTripSocketLocations(tripIds);
+  const points = useMemo(() => {
+    const activeTripIds = new Set(tripIds.map(String));
+    const locations = new Map(
+      (query.data || [])
+        .filter(({ point }) => point)
+        .map(({ tripId, point }) => [String(tripId), point]),
+    );
+
+    Object.entries(liveLocations).forEach(([tripId, location]) => {
+      if (activeTripIds.has(tripId)) {
+        locations.set(tripId, [location.lat, location.lng]);
+      }
+    });
+
+    return [...locations.values()];
+  }, [query.data, liveLocations, tripIds]);
 
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return undefined;
@@ -64,10 +98,12 @@ export default function TripHeatmap() {
       maxZoom: 19,
     }).addTo(map);
     mapRef.current = map;
+    busLayerRef.current = L.layerGroup().addTo(map);
 
     return () => {
       map.remove();
       mapRef.current = null;
+      busLayerRef.current = null;
     };
   }, []);
 
@@ -79,6 +115,8 @@ export default function TripHeatmap() {
       map.removeLayer(heatLayerRef.current);
       heatLayerRef.current = null;
     }
+
+    busLayerRef.current?.clearLayers();
 
     if (points.length === 0) return;
 
@@ -94,6 +132,12 @@ export default function TripHeatmap() {
         1: "#EF4444",
       },
     }).addTo(map);
+
+    points.forEach(([lat, lng]) => {
+      L.marker([lat, lng], { icon: busIcon, zIndexOffset: 1000 })
+        .bindTooltip("Live bus location")
+        .addTo(busLayerRef.current);
+    });
 
     const bounds = L.latLngBounds(points);
     map.fitBounds(bounds, { padding: [35, 35], maxZoom: 14 });
